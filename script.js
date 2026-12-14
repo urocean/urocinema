@@ -3,7 +3,7 @@ const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ
 
 const STORAGE_KEYS = {
   DATA: "urocinema_items_cache_v3",
-  POSTERS: "urocinema_posters_cache_v4"
+  POSTERS: "urocinema_posters_cache_v5"
 };
 
 let allItems = [];
@@ -40,6 +40,27 @@ function savePosterCache() {
     localStorage.setItem(STORAGE_KEYS.POSTERS, JSON.stringify(posterCache));
   } catch (e) {}
 }
+
+function clearPosterCache() {
+  posterCache = {};
+  posterQueue.clear();
+  try {
+    Object.keys(localStorage).forEach((k) => {
+      if (k.startsWith("urocinema_posters_cache_")) {
+        localStorage.removeItem(k);
+      }
+    });
+  } catch (e) {}
+
+  const btn = document.getElementById("clearPostersBtn");
+  if (btn) {
+    btn.classList.add("spinning");
+    setTimeout(() => btn.classList.remove("spinning"), 600);
+  }
+
+  renderAll();
+}
+
 
 function initInitialData() {
   try {
@@ -222,6 +243,10 @@ function bindEvents() {
 
   const refreshBtn = document.getElementById("syncRefreshBtn");
   if (refreshBtn) refreshBtn.addEventListener("click", () => syncFromGoogleSheet(true));
+
+  const clearPostersBtn = document.getElementById("clearPostersBtn");
+  if (clearPostersBtn) clearPostersBtn.addEventListener("click", clearPosterCache);
+
 
   ["searchInput", "typeFilter", "statusFilter", "sortSelect", "onlyReviewCheckbox"].forEach((id) => {
     const el = document.getElementById(id);
@@ -568,7 +593,7 @@ async function fetchPosterForItem(item, key, containerEl) {
   try {
     const kpMatch = (item.kpUrl || "").match(/kinopoisk\.ru\/(?:film|series)\/(\d+)/i);
     if (kpMatch && kpMatch[1]) {
-      const kpPosterUrl = `https://yandex.net{kpMatch[1]}.jpg`;
+      const kpPosterUrl = "https://" + "st.kp." + "yandex.net" + "/images/film_big/" + kpMatch[1] + ".jpg";
       if (await checkImageLoads(kpPosterUrl)) {
         posterCache[key] = kpPosterUrl;
         savePosterCache();
