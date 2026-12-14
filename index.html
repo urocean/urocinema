@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>urocinema</title>
+  <link rel="icon" type="image/svg+xml" href="Frame 1.svg">
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-logo">
+          <img src="Frame 1.svg" alt="urocinema" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="logo-fallback" style="display:none;">🐱</span>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">urocinema</h1>
+          <p class="brand-subtitle">^_^</p>
+        </div>
+      </div>
+
+      <div class="sync-controls">
+        <div class="sync-status" id="syncStatus" data-state="local">
+          <span class="sync-dot"></span>
+          <span id="syncStatusText">Локальная база</span>
+        </div>
+        <button type="button" class="sync-refresh-btn" id="syncRefreshBtn" title="Обновить из Google Таблицы" aria-label="Обновить данные">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs-nav" aria-label="Разделы">
+      <button type="button" class="tab-btn active" data-tab="catalog">
+        Каталог <span class="tab-count" id="count-catalog">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="towatch">
+        К просмотру <span class="tab-count" id="count-towatch">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="analytics">
+        Аналитика
+      </button>
+    </nav>
+
+    <!-- ВКЛАДКА 1: КАТАЛОГ -->
+    <section class="tab-panel active" id="tab-catalog">
+      <div class="controls-bar">
+        <div class="search-row">
+          <span class="search-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <input type="text" class="search-input" id="searchInput" placeholder="Поиск по названию фильма, сериала или аниме...">
+        </div>
+
+        <div class="filters-row">
+          <div class="filter-group">
+            <label class="filter-label" for="typeFilter">Тип контента</label>
+            <select class="filter-select" id="typeFilter">
+              <option value="all">Все типы</option>
+              <option value="Фильм">Фильм</option>
+              <option value="Сериал">Сериал</option>
+              <option value="Мультфильм">Мультфильм</option>
+              <option value="Аниме">Аниме</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label" for="statusFilter">Статус</label>
+            <select class="filter-select" id="statusFilter">
+              <option value="all">Все статусы</option>
+              <option value="watched">Просмотрено</option>
+              <option value="planned">В планах</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label" for="sortSelect">Сортировка</label>
+            <select class="filter-select" id="sortSelect">
+              <option value="default">По умолчанию</option>
+              <option value="rating-desc">Оценка: по убыванию</option>
+              <option value="rating-asc">Оценка: по возрастанию</option>
+              <option value="year-desc">Год: новее</option>
+              <option value="year-asc">Год: старее</option>
+              <option value="title-asc">По названию (А–Я)</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <span class="filter-label">Заметки</span>
+            <label class="checkbox-label">
+              <input type="checkbox" id="onlyReviewCheckbox">
+              <span>Только с отзывом</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="results-meta" id="catalogResultsMeta">Найдено: 0</div>
+      <div class="cards-grid" id="catalogGrid"></div>
+      <div class="pagination" id="catalogPagination"></div>
+
+    </section>
+
+    <!-- ВКЛАДКА 2: К ПРОСМОТРУ -->
+    <section class="tab-panel" id="tab-towatch">
+      <div class="randomizer-box">
+        <div class="randomizer-header">
+          <div>
+            <h2 class="randomizer-title">🎲 Что включить сегодня?</h2>
+            <p class="randomizer-desc">Случайный выбор из вашего списка запланированных тайтлов</p>
+          </div>
+          <div class="randomizer-controls">
+            <select class="filter-select" id="randomTypeSelect" aria-label="Тип для случайного выбора">
+              <option value="all">Любой тип</option>
+              <option value="Фильм">Фильм</option>
+              <option value="Сериал">Сериал</option>
+              <option value="Мультфильм">Мультфильм</option>
+              <option value="Аниме">Аниме</option>
+            </select>
+            <button type="button" class="btn-primary" id="pickRandomBtn">Случайный выбор</button>
+          </div>
+        </div>
+        <div class="randomizer-result" id="randomizerResult"></div>
+      </div>
+
+      <div class="results-meta" id="toWatchResultsMeta">В планах: 0</div>
+      <div class="cards-grid" id="toWatchGrid"></div>
+    </section>
+
+    <!-- ВКЛАДКА 3: АНАЛИТИКА -->
+    <section class="tab-panel" id="tab-analytics">
+      <div class="analytics-layout">
+        <div class="analytics-card">
+          <div class="analytics-card-title">Всего просмотрено</div>
+          <div class="total-watched-value" id="analyticsTotalWatched">0</div>
+          <div class="total-watched-caption">тайтлов со статусом «Просмотрено»</div>
+        </div>
+
+        <div class="analytics-card">
+          <div class="analytics-card-title">Распределение оценок</div>
+          <div class="rating-chart" id="analyticsRatingChart"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- МОДАЛЬНОЕ ОКНО ПОЛНОГО ОТЗЫВА -->
+  <div class="modal-overlay" id="reviewModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-window">
+      <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Закрыть">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <div class="modal-scroll-area">
+        <div class="modal-poster-col">
+          <div class="modal-poster-box" id="modalPosterBox"></div>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="modal-kp-link" id="modalKpLink">
+            Открыть на Кинопоиске ↗
+          </a>
+        </div>
+
+        <div class="modal-info-col">
+          <div class="modal-meta-top" id="modalMetaTop"></div>
+          <h2 class="modal-title" id="modalTitle">Название</h2>
+
+          <div class="modal-scores-grid">
+            <div class="score-box highlight">
+              <div class="score-box-label">Моя Оценка</div>
+              <div class="score-box-val" id="modalScoreFinal">—</div>
+            </div>
+          </div>
+
+          <div class="modal-review-block">
+            <div class="modal-review-header">
+              <span>Отзыв</span>
+              <span id="modalReviewDate"></span>
+            </div>
+            <div class="modal-review-text" id="modalReviewBody"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
